@@ -102,3 +102,4 @@ jobs:
           curl -fsS -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
             -H "Content-Type: application/json" \
             -d "{\"content\":\"❌ CI échouée (sha ${GITHUB_SHA:0:7}) : ${RUN_URL}\"}"
+  
