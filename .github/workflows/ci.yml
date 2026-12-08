@@ -20,7 +20,7 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_PASSWORD: db!!
+          POSTGRES_PASSWORD: db
           POSTGRES_DB: excuses
         ports:
           - 5432:5432
