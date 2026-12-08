@@ -12,3 +12,28 @@ jobs:
         with:
           node-version: 24
       - run: node --version
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: P@ssw0rd
+          POSTGRES_DB: db
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgres://postgres:db@localhost:5432/excuses
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci        # installe les deps (lockfile)
+      - run: npm run lint        # lint
+      - run: npm run build        # build
+      - run: npm test        # tests unitaires
+      - run: npm run test-e2e        # tests e2e
