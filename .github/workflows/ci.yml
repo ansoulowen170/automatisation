@@ -64,3 +64,4 @@ jobs:
             -t "${IMAGE}:${TAG}" \
             .
           docker push "${IMAGE}:${TAG}"
+ 
