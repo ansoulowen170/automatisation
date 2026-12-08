@@ -2,6 +2,7 @@ name: ci
 
 on:
   pull_request:
+  push:
 
 jobs:
   node-version:
@@ -29,8 +30,10 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
+
     env:
       DATABASE_URL: postgres://postgres:db@localhost:5432/excuses
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,25 +46,29 @@ jobs:
       - run: npm test
       - run: npm run test:e2e
 
-   image:
+  image:
     needs: test
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write        # le droit de pousser une image sur GHCR
+      packages: write
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Login to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
       - name: Build and push image
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/excuses-as-a-service"
-          TAG="sha-${GITHUB_SHA::7}"        # sha-… : le sha court du commit
+          TAG="sha-${GITHUB_SHA::7}"
+
           docker build \
             --build-arg GIT_SHA="${GITHUB_SHA}" \
             --build-arg BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
             -t "${IMAGE}:${TAG}" \
             .
-          docker push "${IMAGE}:${TAG}"
 
+          docker push "${IMAGE}:${TAG}"
