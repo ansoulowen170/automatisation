@@ -72,7 +72,7 @@ jobs:
       - name: Trigger Render deploy
         run: |
           curl -fsS -X POST \
-            "${{ secrets.RENDER_DEPLOY_HOOK }}&imgURL=ghcr.io%2F<owner>%2Fexcuses-as-a-service%3Asha-${GITHUB_SHA:0:7}"
+            "${{ secrets.RENDER_DEPLOY_HOOK }}&imgURL=ghcr.io%2F${GITHUB_REPOSITORY_OWNER,,}%2Fexcuses-as-a-service%3Asha-${GITHUB_SHA:0:7}"
       - name: Wait for /version
         run: |
           for i in $(seq 1 18); do
@@ -89,3 +89,16 @@ jobs:
 
           echo "Erreur : la nouvelle version n'est pas arrivée."
           exit 1
+
+  notify-ko:
+    needs: [test, image, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Discord — failed
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -fsS -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"content\":\"❌ CI échouée (sha ${GITHUB_SHA:0:7}) : ${RUN_URL}\"}"
